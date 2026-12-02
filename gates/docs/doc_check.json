@@ -1,0 +1,42 @@
+{
+  "note": "This repo's docs mostly name other repos' files and commits, a mod's layout in the README and Battle Brain or Living Weapons rows in the ledger, so the path and hash kinds would flag those. They stay off here; a mod's own list turns them on.",
+  "mode": "block",
+  "scope": [
+    "docs/",
+    "README.md",
+    "Selftest/LOGGING.md"
+  ],
+  "rules": [
+    {
+      "id": "stale-location",
+      "kind": "claim"
+    },
+    {
+      "id": "dead-id",
+      "kind": "id"
+    },
+    {
+      "id": "dead-cite",
+      "kind": "cite"
+    }
+  ],
+  "allow": [],
+  "candidates": [
+    {
+      "kind": "doc-list-misses-a-function",
+      "seen": [
+        "MG-53 review 1 (2026-12-02, e02e3ee), README.md:17"
+      ],
+      "note": "A doc's list of the gate functions misses one that pipeline/gates.ps1 defines. A check could compare the names; waits for a second sighting."
+    }
+  ],
+  "judgment": [
+    {
+      "kind": "ledger-row-overstates",
+      "seen": [
+        "MG-53 review 1 (2026-12-02, e02e3ee), docs/TODO.md MG-56"
+      ],
+      "note": "A row saying more than holds takes a reader."
+    }
+  ]
+}
