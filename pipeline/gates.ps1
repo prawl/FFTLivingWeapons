@@ -132,6 +132,27 @@ function Invoke-HealthGate {
     & python $health --repo $GatesRepoRoot @statusArgs
 }
 
+function Invoke-DocCheckGate {
+    # The doc lines the repo's own list rejects, run before a review is asked for. The list is the
+    # file rules.json names as docCheck, else docs/doc_check.json. Its mode says whether a hit
+    # blocks or only warns, and a repo with no list is skipped, so taking a newer rulebook never
+    # turns a mod red by itself.
+    param(
+        [Parameter(Mandatory = $true)][ValidateSet('DEPLOY', 'PACKAGE', 'CHECK')]
+        [string]$FailVerb
+    )
+
+    $list = Join-Path $GatesRepoRoot (Get-Rule 'docCheck' 'docs/doc_check.json')
+    if (-not (Test-Path -LiteralPath $list)) {
+        Write-Host "  -> Doc check: no list at $list, skipped."
+        return
+    }
+    & python (Join-Path $GatesDir 'tools\doc_check.py') check --repo $GatesRepoRoot --list $list
+    if ($LASTEXITCODE -ne 0) {
+        throw "REFUSING TO ${FailVerb}: the doc check found lines its list rejects, or could not read the list (see above). Fix each line, or give it an allow entry that says why. $(Get-Confession)"
+    }
+}
+
 function Test-WarningsRatcheted {
     # A repo that turns the shared warnings as errors switch off in its root targets file pays
     # its warnings down under a ratchet instead. The switch is the opt in and nothing else is.

@@ -141,9 +141,9 @@ def configure(repo):
     """Point every folder name at the repo's rules.json. Keys left out keep the defaults above."""
     global REPO, PROD, TESTS, HEALTH_MD, HEALTH_DIR, MOD_CONFIG, DEV_DEFINE, SCRIPT, TICKET_PREFIX, PY_PROD
     REPO = os.path.abspath(repo)
-    SCRIPT = os.path.relpath(os.path.abspath(__file__), REPO).replace(os.sep, "/")
-    if SCRIPT.startswith(".."):
-        SCRIPT = os.path.abspath(__file__)
+    here, drive = os.path.abspath(__file__), os.path.splitdrive
+    rel = os.path.relpath(here, REPO) if drive(here)[0].lower() == drive(REPO)[0].lower() else ".."
+    SCRIPT = here if rel.startswith("..") else rel.replace(os.sep, "/")
     path = os.path.join(REPO, RULES_FILE)
     if not os.path.isfile(path):
         raise RuntimeError("%s has no %s" % (REPO, RULES_FILE))
@@ -190,7 +190,7 @@ def pick_previous(version, tags, is_ancestor):
 
 
 def read_tree(ref):
-    """Every production and test .cs file at ref, and the .py files under the Python folders, as {path: text}."""
+    """Every production and test .cs file at ref, the .py tests, and the .py under the Python folders, as {path: text}."""
     folders = [PROD.rstrip("/"), TESTS.rstrip("/")] + [f.rstrip("/") for f in PY_PROD]
     raw = subprocess.run(["git", "-C", REPO, "archive", ref] + folders, capture_output=True)
     if raw.returncode != 0:
@@ -198,7 +198,7 @@ def read_tree(ref):
     files = {}
     with tarfile.open(fileobj=io.BytesIO(raw.stdout), mode="r:") as tar:
         for member in tar.getmembers():
-            if member.isfile() and (member.name.endswith(".cs") or is_prod(member.name)):
+            if member.isfile() and (member.name.endswith(".cs") or is_prod(member.name) or member.name.startswith(TESTS) and member.name.endswith(".py")):
                 files[member.name] = tar.extractfile(member).read().decode("utf-8-sig", "replace")
     return files
 
@@ -651,9 +651,9 @@ RATCHET_ROWS = [
 
 
 def worktree_files():
-    """Every production and test .cs file, and every .py under the Python folders, keyed like read_tree."""
+    """Every production and test .cs file, every .py test, and every .py under the Python folders, keyed like read_tree."""
     files = {}
-    for top, suffix in [(PROD, ".cs"), (TESTS, ".cs")] + [(f, ".py") for f in PY_PROD]:
+    for top, suffix in [(PROD, ".cs"), (TESTS, ".cs"), (TESTS, ".py")] + [(f, ".py") for f in PY_PROD]:
         for folder, dirs, names in os.walk(os.path.join(REPO, top.rstrip("/"))):
             dirs[:] = [d for d in dirs if d not in ("bin", "obj", "__pycache__")]
             for name in names:

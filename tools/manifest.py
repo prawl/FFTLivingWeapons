@@ -23,10 +23,12 @@ def digest(path):
 
 
 def tracked_files(root):
-    """Every file git would commit, tracked or not yet added, minus what .gitignore hides."""
+    """Every file git would commit, tracked or not yet added, minus what .gitignore hides and the
+    build and cache folders, which a machine with no ignore rule for them would otherwise list."""
     out = subprocess.run(["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard"],
                          capture_output=True, text=True, check=True).stdout
-    return sorted(set(p for p in out.split("\n") if p and p != MANIFEST and os.path.isfile(os.path.join(root, p))))
+    return sorted(set(p for p in out.split("\n") if p and p != MANIFEST and not SKIP_DIRS & set(p.split("/")[:-1])
+                      and os.path.isfile(os.path.join(root, p))))
 
 
 def present_files(root):

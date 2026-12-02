@@ -6,8 +6,208 @@ Where docs/TODO.md items land when they ship, die, or retract; newest first with
 Entry first line: `- [MG-<n>] SHIPPED <hash> YYYY-MM-DD: <summary>`, or WONTFIX / RETRACTED
 with a date and no hash.
 
+## 0.3 cycle
+
+- [MG-57] SHIPPED 3e74990 2026-12-02: Scoring a review now credits a cite written as a full path
+  into the reviewer's own temporary copy of the repo, once the score names that copy's folder, so
+  Battle Brain's reviews are no longer scored as catching less than the check really caught. A
+  folder nobody named still misses, the "when unsure, miss" side Duet approved over MG-53's
+  review 4, and a score that names none works as before. (Tech: repeatable --checkout NAME on
+  score in tools/doc_score.py; resolve takes every folder name that counts as the repo, case
+  ignored; a name no cite could spell exits 2; stages dce396f and 3e74990, one blind review.)
+- [MG-53] SHIPPED 27bf80a 2026-12-02: Before a review is asked for, a script now reads a repo's
+  docs and lists each line the repo's own list says it does not want: a retired word, a pointer
+  to something gone, a page near its size cap, or a sentence about where work lives that the tip
+  has since made untrue. It never edits a file. It blocks here and only warns in Battle Brain, whose
+  list is seeded from its three merge reviews, and each review round is scored on what the
+  script would have caught. Shipped on Duet's ruling over review 4's checkout finding, which
+  MG-57 holds. (Tech: tools/doc_check.py, doc_kinds.py, doc_tree.py, doc_score.py;
+  Invoke-DocCheckGate in pipeline/gates.ps1; stages 56fcca6 to 27bf80a, four blind reviews.)
+- [MG-50] SHIPPED ecb373b 2026-11-24: The game facts now live in one place, their own repo, and
+  the copy here is a short pointer to it, so nobody adds a fact to the wrong list. The test that
+  held the list's shape left with it, since the same rules now run in the new repo. Patrick asked
+  for the move on 2026-11-24. The keeper's open cards stay here until the owner says how they
+  move. (Tech: docs/GAME_FACTS.md and Tests/GameFactsContractTests.cs; all 706 rows moved to
+  prawl/FFTGameFacts, and printed back in the old table shape they match the old file from
+  "## Facts" to its end, sha256
+  40b9b65ecd7e2e543f1588f4a6cae16faca2766e0ba78eb0c34c6ea84ec2dd6c; its tools/rules.py carries
+  the rules.)
+
+- [MG-47] SHIPPED 9a38211 2026-11-13: Seventeen of the simulator's 24 questions now have
+  answers from the game's own code and tables, read only. Manafont gives back a tenth of max MP,
+  rounded up, after a move. Counter Tackle only rushes a striker inside Rush's reach. Parry lets a
+  held weapon dodge like a shield. A rider's mount and a unit in deep water cannot react. Doom
+  counts its holder's turns, not the clock. An enemy's Auto-Potion is always a free Potion.
+  Counter rolls Brave once. The AI's trial plays only Reflect, so MG-46's "counts as firing" means
+  queued, not played. Seven questions stay open as MG-48, and checks I to O join the map 116 list.
+  (Tech: rows [ai-trial-plays-only-reflect], [counter-tackle-reach-is-rush],
+  [parry-adds-weapon-evade], [natures-wrath-plays-tile-geomancy], [counter-rolls-brave-once],
+  [counter-chain-needs-act-flag], [critical-set-before-last-chain],
+  [reactions-blocked-by-deep-water-and-rider], [auto-potion-enemy-drinks-potion],
+  [auto-potion-rolls-before-stock], [manafont-mp-after-move], [mp-cost-halve-mp-bit],
+  [mime-pays-no-mp], [mp-charged-by-skillset-kind], [status-table-start-counts],
+  [status-sets-built-from-table] and [doom-counts-holder-turns]; [timed-status-count-bytes] gains
+  Doom's exception and [statuses-that-block-reactions] this build's set 4.)
+
+- [MG-46] SHIPPED efe7fc3 2026-11-13: The game's AI thinks in a dry run where nothing rolls,
+  so when its trial meets Blade Grasp or Arrow Guard it takes the cut hit chance of 100 less
+  Brave as it stands, and every reaction a trial hit raises counts as firing. This corrects
+  MG-44's "roll Brave for a miss": the outcome there holds, a Brave 100 grasper reads 0 percent,
+  but no roll happens. The mode global is also set by more than the hit preview. Read from the
+  exe on disk, nothing written to the game. (Tech: [ai-trial-runs-blade-grasp-check] and
+  [effect-code-picks-hit-reactions]; BattleRoutine 0x14031F130 sets 0x14186AF80 to 1 at
+  0x14031F23C and back to 0 at 0x14031F2FF around 0x14031f534 and 0x140320920, which reach the
+  trial; the queue helpers 0x14030bdc0, 0x14030be18, 0x14030be68 and 0x14030beb4 skip the roll
+  while it is not 0; other writers 0x14030d1cc, 0x14030f030 and 0x14030fe60.)
+
+- [MG-45] SHIPPED ca29df5 2026-11-13: Every flag in the game's AI table now has a name, so the
+  model and the simulator can say what kind of move each one is to the AI: whom it aims at,
+  whether it can be reflected, whether it checks the target's turn timing, and the rest. Each
+  of the 27 names the mod loader knows matched one bit on all 512 abilities. (Tech:
+  [ability-ai-flag-names]; the simulator's four unported flag kinds are TargetMap, Reflectable,
+  CheckCT_Target and most likely RandomHits.)
+
+- [MG-44] SHIPPED 3b68458 2026-11-13: The game's AI never tests a target's reactions itself.
+  It meets them only in its trial run of each candidate act, which goes through the same hit
+  code a real act does: Blade Grasp and Arrow Guard cut the hit chance to 100 less Brave and
+  roll Brave for a miss, so at 100 Brave the trial always misses, as the old write ups say.
+  The same code picks which reaction a hit would raise, Counter among them, and what the AI
+  scores from that is not read yet. Read from the exe on disk, nothing written to the game.
+  (Tech: [ai-trial-runs-blade-grasp-check] and [effect-code-picks-hit-reactions]; FUN_14038ABA4
+  to 0x140281ce8, 0x1403099b0 and 0x14030afec; 0x14030a488 from 0x14038a665 and 0x14038ace0;
+  the roll 0x140278e68; mode global 0x14186AF80, set to 2 only by the hit preview 0x140283c00.)
+
+- [MG-43] SHIPPED 3b68458 2026-11-13: On Patrick's call the poison count goes to 0 when poison
+  ends, as 118 of 120 recorded endings show. The other 2 were a poison bit written in from
+  outside during a test, which the game cleared after one tick while the count stayed at 36.
+  The old Living Weapons row from before 1.5 stays, marked superseded. (Tech: new
+  [poison-bit-and-count]; [poison-bit-and-timer] CONTRADICTED; the odd two at
+  probe_20261106_024920.jsonl#152 and #154.)
+
+- [MG-39] SHIPPED efa3498 2026-11-13: Every battle input on the simulator's list of what the
+  game's AI reads now has a row saying where it lives in memory, all still uncertain. Elements
+  and immunities come straight from the job table the game keeps in its exe, and timed status
+  counts, MP, reactions, charging and the mount bytes sit where the rows say across 133
+  recordings. MP, level and experience, and a ride ending, wait on Patrick's sign-off with video
+  frames. Five inputs need acting in the game (MG-40) and two clashes need his call (MG-42).
+  Worked from recordings, plus read only reads of three tables in the running game, with
+  nothing written to it. (Tech: new [job-table-row-layout] at 0x140785E30,
+  [unit-immune-statuses-from-job], [charged-move-mp-paid-on-landing],
+  [timed-status-count-bytes] +0x66 to +0x75, [mount-pair-bytes-clear-together],
+  [mount-roles-reversed-in-start-pair], [unit-record-ai-setting-bytes] +0x195 to +0x19A and
+  [auto-battle-ai-throws-items]; evidence added to [unit-element-bytes-0x76], [unit-mp-words],
+  [unit-record-level-byte], [unit-record-stat-bytes], [unit-reaction-bits-0x94],
+  [poison-bit-and-timer], [status-three-layer-bitfields], [unit-record-charge-fields],
+  [unit-mount-byte-0x1b4] and [ability-ai-target-flags]; +0x1EF is the lasting inflicted
+  layer, not this turn's; the death counter at +0x07 was already proven.)
+
+- [MG-38] SHIPPED cd14a3a 2026-11-13: A fact is now proven only after Patrick signs off on two
+  kinds of evidence set out raw for him: a memory read naming the address, the value and what
+  in the game changed it, and something seen in the game. Until then the row says awaiting
+  sign-off, and the keeper can no longer flip a row alone. (Tech: GAME_FACTS.md rule 6, rule 4
+  and the PROVEN mark; no row had used "keeper verified", and the contract test still accepts
+  it, MG-41.)
+
+- [MG-37] SHIPPED 5513178 2026-11-12: The row on how a unit's turn opens now says what the
+  recordings show: the request slot is reused, and at a turn's open it mostly holds that unit's
+  own last request, with one tile number wiped. It is uncertain, resting on memory reads only,
+  and the turn opening row merged into it so the list holds one fact. (Tech:
+  [request-buffer-reused-across-turns] narrowed on Patrick's call, PROVEN in BB 2026-10-26 noted
+  as for the old wording; [turn-open-request-holds-own-last-act] retired into it.)
+
+- [MG-34] SHIPPED 8afcc17 2026-11-12: A unit's turn does not open on a wiped request. The
+  request mostly holds that unit's own last Act, its facing and its last target, with only one
+  tile number wiped, so the old proven row that says otherwise goes to Patrick as MG-37. Worked
+  offline from recordings only, nothing read from or written to the game. (Tech:
+  [turn-open-request-holds-own-last-act], UNCERTAIN, since merged into
+  [request-buffer-reused-across-turns] by MG-37; 569 first calls of a turn on Battle
+  Brain's 22 tapes: +4 to +7 its own last Act 244 of 246, +0x10 and +0x14 its own last request
+  403 of 456, +C its own facing 98 of 109, +8 zeroed whenever it changed, 113 all zero.)
+
+- [MG-32] SHIPPED 9b51615 2026-11-12: Ten facts that read proven though they were only ever
+  seen on an older game build are settled on Patrick's word. Two stay proven, noting they were
+  seen only before 1.5.2, and eight drop to uncertain: four he no longer recalls, and four he
+  first kept and the same day was not certain of. (Tech: kept PROVEN with "Patrick agreed
+  2026-11-12", citing Living Weapons' BodyDoubleSpike probe that proved both:
+  resurrect-despawned-unit and spawn-ai-unit-donor-duplication. Dropped to UNCERTAIN, the old
+  yes named in the evidence: hiding-all-enemies-wins-battle, zero-value-command-ai-silent,
+  attack-row-catalog-offset-redirect, anim-request-register, then
+  unit-on-unpathable-tile-stranded, render-z-cosmetic-and-hit-restamp,
+  world-z-downward-floor-clamped and float-hover-is-world-z. The co-tiled lock he raised already
+  had its row, co-tiled-units-soft-lock, UNCERTAIN. The recheck of what is left is MG-36.)
+
+- [MG-31] SHIPPED bf22877 2026-11-12: The fact keeper may now mark a fact proven without Patrick
+  when one frame of our recorded video shows it and a memory read agrees, never two of one kind,
+  each ruling out that the game would have done it anyway and both kept where anyone can check
+  them. A fact that cannot be seen on screen still waits for Patrick. (Tech: docs/GAME_FACTS.md
+  rule 6 and the PROVEN mark; Tests/GameFactsContractTests.cs takes "keeper verified YYYY-MM-DD"
+  only beside a video frame source and a separate memory read source, with three new test rows.)
+
+- [MG-29] SHIPPED 92f6e40 2026-11-12: Every mod now has one shared list of how the game works, 665
+  facts, instead of each keeping its own notes. All of Battle Brain's research journal and Living
+  Weapons' live ledger and self test plan went in, each fact once, with how sure we are, what showed
+  it and which mods lean on it. A reviewer checked 40 random rows against their sources and found 1
+  wrong, since fixed. The two earliest chunks were then checked claim by claim, and the details
+  missing there were put back. What was left out, line by line, is below: claims about the mods
+  rather than the game, and details a row does not carry.
+  - Battle Brain journal lines 1 to 589: 62, 338, 360, 373, 379, 383, 385, 387, 410, 416, 421, 443,
+    465 and 523 are Battle Brain's own hook, driver, gate, recorder, handshake, hold budget and
+    timing; 393 is another mod's startup message; 586 names cases never reached; 448 is a driver's
+    plan arriving in time. Details no row carries: 174, which request facing value is which
+    direction; 237, a facing write holding on an idle turn; 348, the Move asked 6.2 s later, after
+    the animation; 400, the caller addresses holding still through a hold; 480, a tile thickness
+    field with no byte given; 558, the unit staying on (3,9).
+  - Journal lines 590 to 1138: 1069, a tool's file rename failing on Windows.
+  - Journal lines 1139 to 1669: 1237, 1279, 1311, 1326, 1597 and 1626 are Battle Brain's plans, gate
+    and log checks. Details no row carries: 1164 to 1166, tile byte 6 bit 0x04 is not a dip marker,
+    with dip never defined; 1592 to 1593, a written Poison read back; 1607, a stock Auto-Potion;
+    1322, 1509 to 1510 and 1524 to 1526, tool notes.
+  - Journal lines 1670 to 2271: 1803, 1870, 1920, 2035, 2077, 2113, 2116 and 2254 are Battle Brain's
+    tools and bookkeeping; 2229 is another mod's config. Details no row carries: line 2001's mode
+    word 0x140D408F4 and new game byte 0x1407829FA, no meaning given; 1937's tip about selling
+    potions; 1814's rule on outside scripts, only its race caveat kept.
+  - Journal lines 2272 to 2906: 2322, 2393, 2397, 2434, 2525, 2607, 2630, 2636, 2642 and 2667 are
+    the mod's fight file, driver and leave flags; 2617 has too few turns; 2639 is Windows, not the
+    game; 2893 is another mod's config; 2500 does not say which action table it means, a question
+    still open.
+  - Living Weapons ledger to line 1314: 333 [extended-inventory-boot-arm], a mod feature.
+  - Ledger lines 1315 to 2335: 1347 [renewal-regen-aura] and 1363 [kill-attribution-low-entropy] are
+    mod logic. Details no row carries: 1517 an action counter; 1579 the undead bit never exercised;
+    1595 a nameId kept across a job change; 1739 a charged Cure landing about 7 s on; 1771 a clone's
+    passive AI and its +0x1BC host slot; 1803 the acting node id dword 0x140CF873C and the hover
+    byte 0x140C6CFE0 + id x 9; 1821 a hidden unit displaced one tile; 1851 a +0x1EE ally bit read;
+    1867 key 221, the placeholder Toadja; 1967 the placeholder text on Evading, Performing and
+    Critical; 1997 the stale static copy 0x140893C00 and a facing rollback at teardown; 2045 the
+    slope and flag meanings; 2177 a mirror re-copy; 2187 the ten writers of 0x140D407A0; 2234 the
+    statics block flag at 0x1407B0760 + 0x1C; 2310 the picker table set 0x14067FA90.
+  - Ledger lines 2336 to 3467: 2470 and 2934 are Living Weapons' painter cache; 2678 and 3199
+    already have rows; 3063's retracted part, its standing claim being a row already; 3113 is the
+    mod's code disagreeing with itself; 3239 is a limit of a probing method; 3157
+    [crit-chance-settable] and 3171 [guest-traitor-flip] carry no date to cite.
+  - Self test plan lines 97 to 99, 128 to 130, 132 to 135, 291 to 292, 294 to 295 and 303 to 304:
+    tool claims, plans and predictions.
+  (Tech: docs/GAME_FACTS.md held by Tests/GameFactsContractTests.cs; 441 journal claims and 178
+  ledger entries read in seven chunks, the left out lists adding up per chunk. The two pilot chunks
+  kept no list, so every claim there was matched to rows again: 56 of 57 ledger entries by slug, 44
+  of 89 journal claims by address, the other 45 judged by hand. A spot check of 10 hand calls found
+  6 wrong, so all 45 were judged again under the rule that a dropped detail is fixed or listed: 2
+  rows fixed, 2 added, 7 details listed, one since carried. A second spot check of 20, 10 hand calls
+  and 10 address matches, found 11 wrong, 2 of the matches pointing at unrelated rows, all fixed.
+  The other 34 address matches were then judged by hand: 18 held, and 16 had dropped details, now
+  carried on 14 rows, 4 of those having pointed at the wrong row. All 89 journal claims are now
+  judged by hand.)
+
 ## 0.2 cycle
 
+- [MG-24] SHIPPED 733d72b 2026-11-03: The four mods now run rulebook v0.2.0 and the README table
+  says so with each hookup commit. Each took the tag with a subtree pull from the local rulebook
+  and got the shared pre-commit shim, so the rows step and the scanner hook are live there; two
+  stale attribution guards were kept beside the shim as pre-commit.before. Every shared gate ran
+  green on the new rules in all four; Living Weapons needed a second run after one of its own
+  tests left an lw_cfg folder behind once, a leak the rulebook did not change. (Tech: git
+  subtree pull --prefix gates from the local path at v0.2.0 with --squash; install_git_hooks.sh
+  in each; Color Customizer pulled through a scratch worktree and a fast forward around its
+  dirty tree.)
 - [MG-5] SHIPPED 5a6096f 2026-11-03: A repo can now say where its em dash ban applies, so the
   ban reaches its code and docs without reaching data files whose design notes are not game
   text. A repo that lists nothing is not scanned, by the owner's ruling of 2026-11-03; this
